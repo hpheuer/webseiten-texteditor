@@ -33,16 +33,22 @@ let newCounter = 0;
 const PARA_HOST = /^(P|H[1-6])$/;
 const ownClasses = (el) => [...el.classList].filter((c) => c !== 'wte-changed').join(' ');
 
-function addParagraph(afterEl, cls) {
+// Neuer Absatz neben dem Block ref. Jeder neue Absatz gehört zu einem Original-Block (anchor)
+// und steht davor oder danach (pos); daraus ergibt sich beim Speichern die Stelle im Quelltext.
+function addParagraph(ref, before, cls) {
   const p = document.createElement('p');
   if (cls) p.className = cls;
   const id = 'n' + (++newCounter);
+  const anchor = ref.isNew ? ref.anchor : ref.id;
+  const pos = ref.isNew ? ref.pos : (before ? 'before' : 'after');
   p.setAttribute('data-wte-id', id);
   p.setAttribute('data-wte-new', '');
+  p.setAttribute('data-wte-anchor', anchor);
+  p.setAttribute('data-wte-pos', pos);
   p.contentEditable = 'true';
   p.spellcheck = true;
-  afterEl.after(p);
-  const b = { el: p, kind: 'text', orig: null, isNew: true };
+  if (before) ref.el.before(p); else ref.el.after(p);
+  const b = { id, el: p, kind: 'text', orig: null, isNew: true, anchor, pos };
   blocks.set(id, b);
   return b;
 }
@@ -61,14 +67,23 @@ function caretAt(el, node, offset) {
   sel.addRange(r);
 }
 
-// Enter in Absatz oder Überschrift: neuer Absatz dahinter (bei Absätzen mit dem Rest ab Cursor)
+// Enter in Absatz oder Überschrift: neuer Absatz dahinter (bei Absätzen mit dem Rest ab Cursor).
+// Steht der Cursor ganz am Anfang eines nicht leeren Elements: neuer leerer Absatz davor.
 function splitParagraph(b) {
   const sel = getSelection();
   if (!sel.rangeCount) return;
+  const heading = b.el.tagName !== 'P';
+  const cls = heading ? '' : ownClasses(b.el);
+  if (sel.isCollapsed && atStart(b.el) && !isEmpty(b.el)) {
+    const nb = addParagraph(b, true, cls);
+    placeholder(nb.el);
+    caretAt(nb.el);
+    check(nb);
+    return;
+  }
   const r = sel.getRangeAt(0);
   r.deleteContents();
-  const heading = b.el.tagName !== 'P';
-  const nb = addParagraph(b.el, heading ? '' : ownClasses(b.el));
+  const nb = addParagraph(b, false, cls);
   if (!heading) {
     const tail = document.createRange();
     tail.setStart(r.endContainer, r.endOffset);
@@ -103,7 +118,7 @@ function mergeIntoPrevious(b) {
   const onlyBr = b.el.childNodes.length === 1 && b.el.firstChild.nodeName === 'BR';
   if (!onlyBr) while (b.el.firstChild) prevEl.appendChild(b.el.firstChild);
   b.el.remove();
-  blocks.delete(b.el.getAttribute('data-wte-id'));
+  blocks.delete(b.id);
   placeholder(prevEl);
   if (anchor && anchor.parentNode === prevEl) {
     caretAt(prevEl, prevEl, [...prevEl.childNodes].indexOf(anchor) + 1);
@@ -129,7 +144,8 @@ function init() {
     const kind = el.tagName === 'UL' || el.tagName === 'OL' ? 'list' : 'text';
     el.contentEditable = 'true';
     el.spellcheck = true;
-    blocks.set(el.getAttribute('data-wte-id'), { el, kind, orig: el.innerHTML });
+    const id = el.getAttribute('data-wte-id');
+    blocks.set(id, { id, el, kind, orig: el.innerHTML });
     el.querySelectorAll('*').forEach((n) => origEls.add(n));
   }
   document.execCommand('styleWithCSS', false, false);
@@ -143,7 +159,16 @@ document.addEventListener('keydown', (e) => {
   const b = blockOf(e.target);
   if (!b) return;
   if (e.key === 'Backspace' && b.isNew && atStart(b.el)) {
-    if (mergeIntoPrevious(b)) e.preventDefault();
+    if (mergeIntoPrevious(b)) { e.preventDefault(); return; }
+    // Vorher steht kein Textblock (z. B. eine Liste): leeren neuen Absatz einfach entfernen
+    if (isEmpty(b.el)) {
+      e.preventDefault();
+      const next = blockOf(b.el.nextElementSibling) || blocks.get(b.anchor);
+      b.el.remove();
+      blocks.delete(b.id);
+      if (next) caretAt(next.el);
+      check(next);
+    }
     return;
   }
   if (e.key !== 'Enter') return;
@@ -302,21 +327,30 @@ function isBlank(html) {
   return isEmpty(t);
 }
 
-// Ergebnis: { blocks: { id: html | null (löschen) }, inserts: { id: [{ tag, cls, html }] } }
+// Ergebnis: { blocks: { id: html | null (löschen) },
+//             inserts: { id: [{ tag, cls, html }] }  (neue Absätze danach),
+//             before:  { id: [{ tag, cls, html }] }  (neue Absätze davor) }
+function newParas(id, pos) {
+  const paras = [];
+  for (const n of document.querySelectorAll(`[data-wte-new][data-wte-anchor="${id}"][data-wte-pos="${pos}"]`)) {
+    const html = clean(blocks.get(n.getAttribute('data-wte-id')));
+    if (!isBlank(html)) paras.push({ tag: 'p', cls: ownClasses(n), html });
+  }
+  return paras;
+}
+
 ipcRenderer.on('collect', (_e, reqId) => {
-  const out = { blocks: {}, inserts: {} };
+  const out = { blocks: {}, inserts: {}, before: {} };
   for (const [id, b] of blocks) {
     if (b.isNew) continue;
     if (b.el.innerHTML !== b.orig) {
       const html = clean(b);
       out.blocks[id] = isBlank(html) ? null : html;
     }
-    const paras = [];
-    for (let n = b.el.nextElementSibling; n && n.hasAttribute('data-wte-new'); n = n.nextElementSibling) {
-      const html = clean(blocks.get(n.getAttribute('data-wte-id')));
-      if (!isBlank(html)) paras.push({ tag: 'p', cls: ownClasses(n), html });
-    }
-    if (paras.length) out.inserts[id] = paras;
+    const after = newParas(id, 'after');
+    if (after.length) out.inserts[id] = after;
+    const before = newParas(id, 'before');
+    if (before.length) out.before[id] = before;
   }
   ipcRenderer.send('collected', reqId, out);
 });

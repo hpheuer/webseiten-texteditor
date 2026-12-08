@@ -38,6 +38,20 @@ assert.strictEqual(
   applyChanges(d2, { blocks: { 2: null }, inserts: { 0: [{ tag: 'p', cls: '', html: 'neu' }], 1: [{ tag: 'p', cls: 'x', html: 'A2' }] } }, {}),
   '<body>\n  <h1>T</h1>\n  <p>neu</p>\n  <p class="x">A</p>\n  <p class="x">A2</p>\n</body>');
 
+// Absätze vor einem Block; Reihenfolge bei gleicher Stelle; vor gelöschtem Block
+const src3 = '<body>\n  <ul>\n    <li>x</li>\n  </ul>\n  <h2>Was</h2>\n  <p>A</p><p>B</p>\n</body>';
+const d3 = analyze(src3);
+assert.deepStrictEqual(d3.blocks.map((b) => b.tag), ['ul', 'h2', 'p', 'p']);
+const P = (html) => ({ tag: 'p', cls: '', html });
+assert.strictEqual(applyChanges(d3, { before: { 1: [P('v1'), P('v2')] } }, {}),
+  '<body>\n  <ul>\n    <li>x</li>\n  </ul>\n  <p>v1</p>\n  <p>v2</p>\n  <h2>Was</h2>\n  <p>A</p><p>B</p>\n</body>');
+assert.strictEqual(applyChanges(d3, { inserts: { 1: [P('nach')] }, before: { 2: [P('vor')] } }, {}),
+  '<body>\n  <ul>\n    <li>x</li>\n  </ul>\n  <h2>Was</h2>\n  <p>nach</p>\n  <p>vor</p>\n  <p>A</p><p>B</p>\n</body>');
+assert.strictEqual(applyChanges(d3, { blocks: { 1: null }, before: { 1: [P('statt')] } }, {}),
+  '<body>\n  <ul>\n    <li>x</li>\n  </ul>\n  <p>statt</p>\n  <p>A</p><p>B</p>\n</body>');
+assert.strictEqual(applyChanges(d3, { before: { 3: [P('mitte')] } }, {}),
+  '<body>\n  <ul>\n    <li>x</li>\n  </ul>\n  <h2>Was</h2>\n  <p>A</p><p>mitte</p><p>B</p>\n</body>');
+
 const out = applyChanges(doc, { blocks: { 1: 'Neu' } }, { title: 'C < D', description: 'Sag "hi"' });
 assert.ok(out.includes('<p>Neu</p>'));
 assert.ok(out.includes('<title>C &lt; D</title>'));

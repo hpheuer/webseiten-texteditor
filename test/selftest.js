@@ -67,7 +67,15 @@ module.exports = async function selftest({ win, view, st, save, app }) {
     await key('Return');
     await key('Backspace');
     await wc.insertText(' Ende.');
-    // 7. Seitentitel
+    // 7. Absatz vor einer Überschrift, deren Vorgänger eine Liste ist
+    await caret('#angebot h2', false);
+    await key('Return');
+    await wc.insertText('Vor der Überschrift.');
+    // 8. Leeren Absatz vor einer Überschrift per Rücktaste wieder entfernen
+    await caret('#bezahlung h3', false);
+    await key('Return');
+    await key('Backspace');
+    // 9. Seitentitel
     st.meta.title = 'Neuer Titel & mehr';
     await wait(300);
 
