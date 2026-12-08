@@ -15,6 +15,7 @@ Möglich wird das, weil die Datei mit [parse5](https://github.com/inikulin/parse
 - Seite wird mit ihrem eigenen CSS angezeigt; Texte werden direkt darin bearbeitet
 - Bearbeitbare Bereiche erscheinen beim Überfahren mit gestricheltem Rahmen, geänderte mit orangem Rahmen
 - **Enter** im Absatz teilt ihn in zwei Absätze, **Enter** in einer Überschrift legt einen neuen Absatz darunter an, **Umschalt+Enter** fügt einen Zeilenumbruch (`<br>`) ein
+- **Enter ganz am Anfang** eines Absatzes oder einer Überschrift legt einen neuen Absatz davor an – so lassen sich auch vor Überschriften Texte einfügen, vor denen eine Liste steht
 - **Enter** in einer Liste erzeugt einen neuen Listenpunkt; leere Punkte werden beim Speichern entfernt
 - **Rücktaste** am Anfang eines neuen Absatzes führt ihn mit dem vorherigen zusammen; ein komplett geleerter Absatz wird beim Speichern gelöscht
 - Fett, Kursiv, Link setzen/ändern/entfernen, Formatierung entfernen
