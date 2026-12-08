@@ -55,12 +55,12 @@ function sendState(message) {
     description: st.doc && st.doc.description ? st.meta.description : null,
     message: message || null,
   });
-  win.setTitle(`${isDirty() ? 'â— ' : ''}${st.rel || ''}${st.rel ? ' â€“ ' : ''}Webseiten-Texteditor`);
+  win.setTitle(`${isDirty() ? '● ' : ''}${st.rel || ''}${st.rel ? ' – ' : ''}Webseiten-Texteditor`);
 }
 
 function resolveInRoot(rel) {
   const full = path.resolve(st.root, rel);
-  if (full !== st.root && !full.startsWith(st.root + path.sep)) throw new Error('Pfad auÃŸerhalb des Ordners');
+  if (full !== st.root && !full.startsWith(st.root + path.sep)) throw new Error('Pfad außerhalb des Ordners');
   return full;
 }
 
@@ -99,12 +99,12 @@ async function openFolder(root) {
   await openFile(rel);
 }
 
-// Fragt bei ungespeicherten Ã„nderungen nach. true = weitermachen.
+// Fragt bei ungespeicherten Änderungen nach. true = weitermachen.
 async function confirmLeave() {
   if (!isDirty()) return true;
   const r = await dialog.showMessageBox(win, {
     type: 'question', buttons: ['Speichern', 'Verwerfen', 'Abbrechen'], defaultId: 0, cancelId: 2,
-    title: 'Ungespeicherte Ã„nderungen', message: `Ã„nderungen an ${st.rel} speichern?`,
+    title: 'Ungespeicherte Änderungen', message: `Änderungen an ${st.rel} speichern?`,
   });
   if (r.response === 2) return false;
   if (r.response === 0) return save();
@@ -113,7 +113,7 @@ async function confirmLeave() {
 
 async function chooseFolder() {
   if (!(await confirmLeave())) return;
-  const r = await dialog.showOpenDialog(win, { title: 'Ordner der Webseite wÃ¤hlen', properties: ['openDirectory'], defaultPath: st.root || undefined });
+  const r = await dialog.showOpenDialog(win, { title: 'Ordner der Webseite wählen', properties: ['openDirectory'], defaultPath: st.root || undefined });
   if (!r.canceled && r.filePaths[0]) await openFolder(r.filePaths[0]);
 }
 
@@ -141,7 +141,7 @@ function backup(full, text) {
   const dir = path.join(app.getPath('userData'), 'backups', path.basename(st.root));
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${st.rel.replace(/[\\/]/g, '_')}.${stamp}.html`);
-  fs.writeFileSync(file, (st.bom ? 'ï»¿' : '') + text, 'utf8');
+  fs.writeFileSync(file, (st.bom ? '' : '') + text, 'utf8');
   return file;
 }
 
@@ -154,14 +154,14 @@ async function save() {
     if (onDisk !== st.doc.text) {
       const r = await dialog.showMessageBox(win, {
         type: 'warning', buttons: ['Trotzdem speichern', 'Abbrechen'], cancelId: 1,
-        message: `${st.rel} wurde auÃŸerhalb des Editors geÃ¤ndert.`, detail: 'Beim Speichern werden diese Ã„nderungen Ã¼berschrieben.',
+        message: `${st.rel} wurde außerhalb des Editors geändert.`, detail: 'Beim Speichern werden diese Änderungen überschrieben.',
       });
       if (r.response === 1) return false;
     }
     const out = htmldoc.applyChanges(st.doc, changes, st.meta);
-    if (out === onDisk) { st.pageDirty = false; sendState('Keine Ã„nderungen'); return true; }
+    if (out === onDisk) { st.pageDirty = false; sendState('Keine Änderungen'); return true; }
     backup(full, onDisk);
-    fs.writeFileSync(full, (st.bom ? 'ï»¿' : '') + out, 'utf8');
+    fs.writeFileSync(full, (st.bom ? '' : '') + out, 'utf8');
     const y = await view.webContents.executeJavaScript('window.scrollY');
     await openFile(st.rel, y);
     sendState(`Gespeichert ${new Date().toLocaleTimeString('de-DE')}`);
@@ -175,7 +175,7 @@ async function save() {
 async function discard() {
   if (!st.rel) return;
   if (isDirty()) {
-    const r = await dialog.showMessageBox(win, { type: 'question', buttons: ['Verwerfen', 'Abbrechen'], cancelId: 1, message: 'Alle ungespeicherten Ã„nderungen verwerfen?' });
+    const r = await dialog.showMessageBox(win, { type: 'question', buttons: ['Verwerfen', 'Abbrechen'], cancelId: 1, message: 'Alle ungespeicherten Änderungen verwerfen?' });
     if (r.response === 1) return;
   }
   const y = await view.webContents.executeJavaScript('window.scrollY');
@@ -284,9 +284,9 @@ function layout() {
 function buildMenu() {
   const tpl = [
     { label: 'Datei', submenu: [
-      { label: 'Ordner Ã¶ffnenâ€¦', accelerator: 'CmdOrCtrl+O', click: chooseFolder },
+      { label: 'Ordner öffnen…', accelerator: 'CmdOrCtrl+O', click: chooseFolder },
       { label: 'Speichern', accelerator: 'CmdOrCtrl+S', click: () => save() },
-      { label: 'Ã„nderungen verwerfen', click: discard },
+      { label: 'Änderungen verwerfen', click: discard },
       { type: 'separator' },
       { label: 'Im Browser ansehen', accelerator: 'F5', click: () => st.rel && shell.openPath(resolveInRoot(st.rel)) },
       { type: 'separator' },
@@ -299,14 +299,14 @@ function buildMenu() {
       { label: 'Beenden', role: 'quit' },
     ] },
     { label: 'Bearbeiten', submenu: [
-      { label: 'RÃ¼ckgÃ¤ngig', role: 'undo' }, { label: 'Wiederholen', role: 'redo' }, { type: 'separator' },
-      { label: 'Ausschneiden', role: 'cut' }, { label: 'Kopieren', role: 'copy' }, { label: 'EinfÃ¼gen', role: 'paste' },
-      { label: 'Alles auswÃ¤hlen', role: 'selectAll' },
+      { label: 'Rückgängig', role: 'undo' }, { label: 'Wiederholen', role: 'redo' }, { type: 'separator' },
+      { label: 'Ausschneiden', role: 'cut' }, { label: 'Kopieren', role: 'copy' }, { label: 'Einfügen', role: 'paste' },
+      { label: 'Alles auswählen', role: 'selectAll' },
     ] },
     { label: 'Ansicht', submenu: [
-      { label: 'GrÃ¶ÃŸer', accelerator: 'CmdOrCtrl+Plus', click: () => view.webContents.setZoomLevel(view.webContents.getZoomLevel() + 0.5) },
+      { label: 'Größer', accelerator: 'CmdOrCtrl+Plus', click: () => view.webContents.setZoomLevel(view.webContents.getZoomLevel() + 0.5) },
       { label: 'Kleiner', accelerator: 'CmdOrCtrl+-', click: () => view.webContents.setZoomLevel(view.webContents.getZoomLevel() - 0.5) },
-      { label: 'NormalgrÃ¶ÃŸe', accelerator: 'CmdOrCtrl+0', click: () => view.webContents.setZoomLevel(0) },
+      { label: 'Normalgröße', accelerator: 'CmdOrCtrl+0', click: () => view.webContents.setZoomLevel(0) },
       { type: 'separator' },
       { label: 'Entwicklertools (Seite)', accelerator: 'F12', click: () => view.webContents.toggleDevTools() },
     ] },
@@ -360,7 +360,7 @@ app.whenReady().then(async () => {
   const argRoot = process.argv.find((a, i) => i > 0 && !a.startsWith('-') && path.resolve(a) !== path.resolve(app.getAppPath()) && fs.existsSync(a) && fs.statSync(a).isDirectory());
   const root = argRoot || cfg.root;
   if (root && fs.existsSync(root)) await openFolder(root);
-  else sendState('Bitte Ordner der Webseite Ã¶ffnen');
+  else sendState('Bitte Ordner der Webseite öffnen');
 
   if (SELFTEST) await require('./test/selftest')({ win, view, st, save, openFile, app });
 });
