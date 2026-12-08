@@ -1,0 +1,4 @@
+body { font-family: Arial, sans-serif; background: #f4f8ff url("bg.svg"); margin: 0; }
+main { max-width: 720px; margin: 0 auto; padding: 24px; background: #fff; }
+h1, h2 { color: #1e3a8a; }
+.claim { color: #b45309; }

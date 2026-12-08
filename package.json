@@ -1,0 +1,46 @@
+{
+  "name": "webseiten-texteditor",
+  "productName": "Webseiten-Texteditor",
+  "version": "1.0.0",
+  "description": "WYSIWYG-Texteditor für statische Webseiten",
+  "main": "main.js",
+  "author": "hpheuer",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/htmldoc.test.js && node test/upload.test.js",
+    "dist": "electron-builder --win portable",
+    "icon": "electron build/make-icon.js",
+    "selftest": "node test/run-selftest.js"
+  },
+  "build": {
+    "appId": "local.webseiten-texteditor",
+    "productName": "Webseiten-Texteditor",
+    "files": [
+      "main.js",
+      "lib/**",
+      "ui/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Webseiten-Texteditor.exe"
+    }
+  },
+  "dependencies": {
+    "parse5": "^7.3.0",
+    "ssh2-sftp-client": "^13.0.1"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hpheuer/webseiten-texteditor.git"
+  }
+}

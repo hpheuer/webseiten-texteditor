@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Webseiten-Texteditor</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 92px; overflow: hidden; font: 13px "Segoe UI", sans-serif; background: #f3f3f3; color: #222; }
+  .row { display: flex; align-items: center; gap: 6px; padding: 6px 8px; height: 46px; }
+  .row + .row { border-top: 1px solid #ddd; }
+  body { border-bottom: 1px solid #bbb; }
+  button { white-space: nowrap; flex: none; font: inherit; padding: 5px 10px; border: 1px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+  button:hover { background: #e8f0fb; border-color: #7aa7e0; }
+  button.primary { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+  button.primary:disabled { background: #9db6ea; border-color: #9db6ea; cursor: default; }
+  button.fmt { min-width: 32px; }
+  select { font: inherit; padding: 4px; max-width: 260px; }
+  input[type=text] { font: inherit; padding: 4px 6px; border: 1px solid #bbb; border-radius: 4px; }
+  input:disabled { background: #eee; }
+  .sep { width: 1px; height: 24px; background: #ccc; margin: 0 4px; }
+  #folder { color: #666; flex: 0 1 auto; min-width: 40px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #msg { margin-left: auto; color: #555; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  select { flex: 0 1 auto; min-width: 90px; }
+  #msg.dirty { color: #b45309; font-weight: 600; }
+  label { color: #555; }
+  #title { flex: 1 1 35%; } #desc { flex: 1 1 65%; }
+  #linkbox { display: none; gap: 4px; align-items: center; }
+  #linkbox.open { display: flex; }
+  #url { width: 260px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <button id="bFolder" title="Ordner der Webseite öffnen (Strg+O)">Ordner…</button>
+    <span id="folder"></span>
+    <select id="file" title="Seite wählen"></select>
+    <button id="bSave" class="primary" title="Speichern (Strg+S)" disabled>Speichern</button>
+    <button id="bDiscard" title="Ungespeicherte Änderungen verwerfen">Verwerfen</button>
+    <button id="bPreview" title="Gespeicherte Seite im Browser öffnen (F5)">Im Browser</button>
+    <button id="bUpload" title="Alle Seiten mit Bildern/CSS auf den Server hochladen (Strg+U)">Hochladen</button>
+    <button id="bUploadCfg" title="Upload-Einstellungen">⚙</button>
+    <span class="sep"></span>
+    <button class="fmt" data-cmd="bold" title="Fett (Strg+B)"><b>F</b></button>
+    <button class="fmt" data-cmd="italic" title="Kursiv (Strg+I)"><i>K</i></button>
+    <button id="bLink" title="Link setzen/ändern">Link</button>
+    <button class="fmt" data-cmd="unlink" title="Link entfernen">Link weg</button>
+    <button class="fmt" data-cmd="removeFormat" title="Fett/Kursiv entfernen">Format weg</button>
+    <span id="linkbox"><input id="url" type="text" placeholder="https://… oder seite.html"><button id="bLinkOk">OK</button><button id="bLinkCancel">×</button></span>
+    <span id="msg"></span>
+  </div>
+  <div class="row">
+    <label for="title">Seitentitel</label><input id="title" type="text">
+    <label for="desc">Beschreibung</label><input id="desc" type="text" title="meta description (für Suchmaschinen)">
+  </div>
+<script src="toolbar.js"></script>
+</body>
+</html>

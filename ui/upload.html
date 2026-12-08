@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Upload-Einstellungen</title>
+<style>
+  body { font: 13px "Segoe UI", sans-serif; margin: 16px; background: #f7f7f7; color: #222; }
+  .grid { display: grid; grid-template-columns: 110px 1fr; gap: 8px 10px; align-items: center; }
+  input { font: inherit; padding: 5px 6px; border: 1px solid #bbb; border-radius: 4px; width: 100%; box-sizing: border-box; }
+  .buttons { display: flex; gap: 8px; margin-top: 16px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+  button.primary { background: #2563eb; color: #fff; border-color: #1d4ed8; margin-left: auto; }
+  #msg { margin-top: 12px; min-height: 36px; white-space: pre-wrap; }
+  #msg.err { color: #b91c1c; } #msg.ok { color: #15803d; }
+  .hint { color: #666; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <label for="host">Server</label><input id="host" placeholder="z. B. ssh.strato.de">
+    <label for="port">Port</label><input id="port" type="number" placeholder="22">
+    <label for="user">Benutzer</label><input id="user">
+    <label for="password">Passwort</label><input id="password" type="password">
+    <label for="dir">Zielordner</label><input id="dir" placeholder="/meinewebseite">
+  </div>
+  <p class="hint">Protokoll: SFTP. Das Passwort wird mit Windows-Verschlüsselung (DPAPI) für dein Benutzerkonto gespeichert.</p>
+  <div class="buttons">
+    <button id="bFz">Aus FileZilla übernehmen</button>
+    <button id="bTest">Verbindung testen</button>
+    <button id="bSave" class="primary">Speichern</button>
+    <button id="bCancel">Abbrechen</button>
+  </div>
+  <div id="msg"></div>
+<script src="upload.js"></script>
+</body>
+</html>
