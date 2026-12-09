@@ -48,8 +48,11 @@ function listHtml(root) {
   return out.sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b, 'de')));
 }
 
+// Fenster existiert und ist nicht zerstört (beim Beenden senden die Seiten noch Nachrichten)
+const winAlive = () => win && !win.isDestroyed() && !win.webContents.isDestroyed();
+
 function sendState(message) {
-  if (!win) return;
+  if (!winAlive()) return;
   win.webContents.send('state', {
     root: st.root, files: st.files, rel: st.rel, dirty: isDirty(),
     title: st.doc && st.doc.title ? st.meta.title : null,
@@ -271,7 +274,7 @@ ipcMain.on('ui:preview', () => { if (st.rel) shell.openPath(resolveInRoot(st.rel
 ipcMain.on('ui:meta', (_e, meta) => { Object.assign(st.meta, meta); sendState(); });
 ipcMain.on('ui:format', (_e, cmd, arg) => { view.webContents.focus(); view.webContents.send('format', cmd, arg); });
 ipcMain.on('page:dirty', (_e, dirty) => { if (st.pageDirty !== dirty) { st.pageDirty = dirty; sendState(); } });
-ipcMain.on('page:link-at', (_e, href) => win.webContents.send('link-at', href));
+ipcMain.on('page:link-at', (_e, href) => { if (winAlive()) win.webContents.send('link-at', href); });
 ipcMain.on('page:link', async (_e, href) => {
   if (/^site:\/\/root\//.test(href)) {
     const rel = decodeURIComponent(href.replace(/^site:\/\/root\//, '').replace(/[#?].*$/, ''));

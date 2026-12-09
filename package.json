@@ -1,7 +1,7 @@
 {
   "name": "webseiten-texteditor",
   "productName": "Webseiten-Texteditor",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "WYSIWYG-Texteditor für statische Webseiten",
   "main": "main.js",
   "author": "hpheuer",
