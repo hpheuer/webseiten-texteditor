@@ -183,7 +183,9 @@ async function discard() {
 }
 
 // ---------- Hochladen ----------
-const upload = require('./lib/upload');
+// erst bei Bedarf laden (ssh2 ist groß und wird beim Start nicht gebraucht)
+let uploadMod;
+const upload = new Proxy({}, { get: (_, k) => (uploadMod ||= require('./lib/upload'))[k] });
 
 function uploadSettings() {
   const s = (cfg.upload || {})[st.root];

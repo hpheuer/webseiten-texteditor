@@ -43,7 +43,7 @@ Möglich wird das, weil die Datei mit [parse5](https://github.com/inikulin/parse
 Beim Start öffnet der Editor den zuletzt benutzten Ordner. Alternativ kann der Ordner als Argument übergeben werden, z. B. in einer Verknüpfung:
 
 ```
-Webseiten-Texteditor.exe "D:\MeineWebseite"
+"%LOCALAPPDATA%\Programs\webseiten-texteditor\Webseiten-Texteditor.exe" "D:\MeineWebseite"
 ```
 
 ### Hochladen einrichten
@@ -69,7 +69,7 @@ Bewusst nicht vorgesehen:
 
 ## Installation
 
-Fertige Windows-Version: `Webseiten-Texteditor.exe` aus den [Releases](../../releases) herunterladen und starten (portable, keine Installation). Die Datei ist nicht signiert, daher kann Windows SmartScreen beim ersten Start warnen („Weitere Informationen → Trotzdem ausführen“).
+Fertige Windows-Version: `Webseiten-Texteditor-Setup-<Version>.exe` aus den [Releases](../../releases) herunterladen und ausführen. Das Setup installiert ohne Rückfrage und ohne Administratorrechte nach `%LOCALAPPDATA%\Programs\webseiten-texteditor` und legt Verknüpfungen im Startmenü und auf dem Desktop an. Deinstallieren über Windows-Einstellungen → Apps. Ein neueres Setup aktualisiert die vorhandene Installation. Die Datei ist nicht signiert, daher kann Windows SmartScreen beim ersten Start warnen („Weitere Informationen → Trotzdem ausführen“).
 
 ## Selbst bauen
 
@@ -80,7 +80,7 @@ npm install
 npm start            # Editor starten
 npm test             # Unit-Tests (Parser, Dateisammlung für den Upload)
 npm run selftest     # Ende-zu-Ende-Test: simuliert Tastatureingaben an test/fixture
-npm run dist         # portable EXE nach dist/Webseiten-Texteditor.exe
+npm run dist         # Installer nach dist/Webseiten-Texteditor-Setup-<Version>.exe
 npm run icon         # build/icon.ico und icon.png aus build/icon.svg erzeugen
 ```
 

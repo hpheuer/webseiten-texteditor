@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node test/htmldoc.test.js && node test/upload.test.js",
-    "dist": "electron-builder --win portable",
+    "dist": "electron-builder --win nsis",
     "icon": "electron build/make-icon.js",
     "selftest": "node test/run-selftest.js"
   },
@@ -24,11 +24,20 @@
       "package.json"
     ],
     "win": {
-      "target": "portable",
+      "target": "nsis",
       "icon": "build/icon.ico"
     },
-    "portable": {
-      "artifactName": "Webseiten-Texteditor.exe"
+    "electronLanguages": [
+      "de",
+      "en-US"
+    ],
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Webseiten-Texteditor",
+      "artifactName": "Webseiten-Texteditor-Setup-${version}.exe"
     }
   },
   "dependencies": {
