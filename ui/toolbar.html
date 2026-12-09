@@ -19,15 +19,15 @@
   input[type=text] { font: inherit; padding: 4px 6px; border: 1px solid #bbb; border-radius: 4px; }
   input:disabled { background: #eee; }
   .sep { width: 1px; height: 24px; background: #ccc; margin: 0 4px; }
-  #folder { color: #666; flex: 0 1 auto; min-width: 40px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #folder { color: #666; flex: 0 20 auto; min-width: 40px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #msg { margin-left: auto; color: #555; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   select { flex: 0 1 auto; min-width: 90px; }
   #msg.dirty { color: #b45309; font-weight: 600; }
   label { color: #555; }
   #title { flex: 1 1 35%; } #desc { flex: 1 1 65%; }
-  #linkbox { display: none; gap: 4px; align-items: center; }
+  #linkbox { display: none; gap: 4px; align-items: center; flex: 0 1 auto; min-width: 0; }
   #linkbox.open { display: flex; }
-  #url { width: 260px; }
+  #url { flex: 0 1 260px; width: 260px; min-width: 80px; }
 </style>
 </head>
 <body>

@@ -12,7 +12,17 @@ $('file').onchange = (e) => api.openFile(e.target.value);
 for (const b of document.querySelectorAll('button.fmt')) b.onclick = () => api.format(b.dataset.cmd);
 
 function closeLink() { $('linkbox').classList.remove('open'); }
-$('bLink').onclick = () => { $('linkbox').classList.add('open'); $('url').value = ''; $('url').focus(); };
+// curLink: href des Links, in dem der Cursor gerade steht (null = kein Link)
+let curLink = null;
+$('bLink').onclick = () => { $('linkbox').classList.add('open'); $('url').value = curLink || ''; $('url').focus(); $('url').select(); };
+api.onLinkAt((href) => {
+  curLink = href;
+  if (document.activeElement === $('url')) return;   // Eingabe nicht überschreiben
+  if (href === null) { closeLink(); return; }
+  $('url').value = href;
+  $('url').title = href;
+  $('linkbox').classList.add('open');
+});
 $('bLinkCancel').onclick = closeLink;
 $('bLinkOk').onclick = () => { const u = $('url').value.trim(); if (u) api.format('link', u); closeLink(); };
 $('url').onkeydown = (e) => { if (e.key === 'Enter') $('bLinkOk').click(); if (e.key === 'Escape') closeLink(); };

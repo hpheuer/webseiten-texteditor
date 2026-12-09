@@ -12,4 +12,5 @@ contextBridge.exposeInMainWorld('api', {
   meta: (m) => ipcRenderer.send('ui:meta', m),
   format: (cmd, arg) => ipcRenderer.send('ui:format', cmd, arg),
   onState: (fn) => ipcRenderer.on('state', (_e, s) => fn(s)),
+  onLinkAt: (fn) => ipcRenderer.on('link-at', (_e, href) => fn(href)),
 });

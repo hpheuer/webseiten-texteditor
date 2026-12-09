@@ -21,6 +21,8 @@ Möglich wird das, weil die Datei mit [parse5](https://github.com/inikulin/parse
 - Fett, Kursiv, Link setzen/ändern/entfernen, Formatierung entfernen
 - Eingefügter Text wird immer als reiner Text übernommen (keine fremden Formatierungen)
 - Seitentitel (`<title>`) und Meta-Beschreibung über eigene Felder
+- Steht der Cursor in einem Link, zeigt die Werkzeugleiste dessen Ziel im Linkfeld, wo es sich direkt ändern lässt; beim Überfahren eines Links erscheint das Ziel als Tooltip
+- Menü **Hilfe**: Projektseite auf GitHub, Releases, installierte Version
 - Strg+Klick auf einen Link öffnet die verlinkte Seite im Editor bzw. externe Links im Browser
 - Vor jedem Speichern eine Sicherungskopie unter `%APPDATA%\Webseiten-Texteditor\backups`
 - Warnung, wenn die Datei zwischenzeitlich außerhalb des Editors geändert wurde

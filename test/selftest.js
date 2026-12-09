@@ -20,6 +20,26 @@ module.exports = async function selftest({ win, view, st, save, app }) {
     } catch (e) { console.log('caret ' + ${JSON.stringify(sel)} + ': ' + e.message); } })()`);
     wc.focus();
 
+    // 0. Link: Cursor im Link zeigt href in der Werkzeugleiste; Überfahren zeigt Tooltip
+    const tb = (js) => win.webContents.executeJavaScript(js);
+    await caret('#angebot li a');
+    await wait(200);
+    const shown = await tb(`[document.getElementById('linkbox').classList.contains('open'), document.getElementById('url').value]`);
+    const outDir0 = process.env.WTE_SHOTS || app.getPath('temp');
+    fs.writeFileSync(path.join(outDir0, 'wte-link.png'), (await win.webContents.capturePage()).toPNG());
+    await caret('h1');
+    await wait(200);
+    const closed = !(await tb(`document.getElementById('linkbox').classList.contains('open')`));
+    const pt = await wc.executeJavaScript(`(() => { const r = document.querySelector('#angebot li a').getBoundingClientRect(); return [Math.round(r.left + 5), Math.round(r.top + r.height / 2)]; })()`);
+    wc.sendInputEvent({ type: 'mouseMove', x: pt[0], y: pt[1] });
+    await wait(200);
+    const tipText = await wc.executeJavaScript(`(() => { const t = document.querySelector('wte-tip'); return t && t.style.display !== 'none' ? t.textContent : null; })()`);
+    fs.writeFileSync(path.join(outDir0, 'wte-tooltip.png'), (await wc.capturePage()).toPNG());
+    wc.sendInputEvent({ type: 'mouseMove', x: 5, y: 5 });
+    const linkOk = shown[0] && shown[1] === 'kontakt.html' && closed && /^kontakt\.html/.test(tipText || '');
+    console.log('LINK', linkOk ? 'OK' : 'FEHLER', JSON.stringify({ shown, closed, tipText }));
+    if (!linkOk) process.exitCode = 1;
+
     // 1. Text an Überschrift anhängen
     await caret('h1');
     await wc.insertText(' – jetzt erst recht');
@@ -99,5 +119,5 @@ module.exports = async function selftest({ win, view, st, save, app }) {
   } catch (e) {
     console.error('SELFTEST FEHLER', e);
   }
-  app.exit(0);
+  app.exit(process.exitCode || 0);
 };

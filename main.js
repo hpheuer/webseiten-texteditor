@@ -6,6 +6,7 @@ const { pathToFileURL } = require('url');
 const htmldoc = require('./lib/htmldoc');
 
 const TOOLBAR_HEIGHT = 92;
+const REPO_URL = 'https://github.com/hpheuer/webseiten-texteditor';
 const SELFTEST = process.argv.includes('--selftest');
 
 protocol.registerSchemesAsPrivileged([
@@ -270,6 +271,7 @@ ipcMain.on('ui:preview', () => { if (st.rel) shell.openPath(resolveInRoot(st.rel
 ipcMain.on('ui:meta', (_e, meta) => { Object.assign(st.meta, meta); sendState(); });
 ipcMain.on('ui:format', (_e, cmd, arg) => { view.webContents.focus(); view.webContents.send('format', cmd, arg); });
 ipcMain.on('page:dirty', (_e, dirty) => { if (st.pageDirty !== dirty) { st.pageDirty = dirty; sendState(); } });
+ipcMain.on('page:link-at', (_e, href) => win.webContents.send('link-at', href));
 ipcMain.on('page:link', async (_e, href) => {
   if (/^site:\/\/root\//.test(href)) {
     const rel = decodeURIComponent(href.replace(/^site:\/\/root\//, '').replace(/[#?].*$/, ''));
@@ -311,6 +313,20 @@ function buildMenu() {
       { label: 'Normalgröße', accelerator: 'CmdOrCtrl+0', click: () => view.webContents.setZoomLevel(0) },
       { type: 'separator' },
       { label: 'Entwicklertools (Seite)', accelerator: 'F12', click: () => view.webContents.toggleDevTools() },
+    ] },
+    { label: 'Hilfe', submenu: [
+      { label: 'Projektseite auf GitHub', click: () => shell.openExternal(REPO_URL) },
+      { label: 'Neue Version suchen (Releases)', click: () => shell.openExternal(REPO_URL + '/releases') },
+      { type: 'separator' },
+      { label: `Version ${app.getVersion()}`, enabled: false },
+      { label: 'Über Webseiten-Texteditor…', click: () => dialog.showMessageBox(win, {
+        type: 'info', title: 'Über Webseiten-Texteditor', buttons: ['OK', 'GitHub-Seite öffnen'], cancelId: 0,
+        message: `Webseiten-Texteditor ${app.getVersion()}`,
+        detail: `WYSIWYG-Texteditor für statische Webseiten
+${REPO_URL}
+
+Electron ${process.versions.electron} · Chromium ${process.versions.chrome} · Node ${process.versions.node}`,
+      }).then((r) => { if (r.response === 1) shell.openExternal(REPO_URL); }) },
     ] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(tpl));

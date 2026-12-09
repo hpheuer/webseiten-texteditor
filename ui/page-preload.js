@@ -212,10 +212,48 @@ document.addEventListener('click', (e) => {
 }, true);
 document.addEventListener('submit', (e) => e.preventDefault(), true);
 
+// Link unter dem Cursor an die Werkzeugleiste melden (Rohwert des href-Attributs)
+let lastLinkHref;
+function reportLink(range) {
+  const anc = range ? range.commonAncestorContainer : null;
+  const el = anc && (anc.nodeType === 1 ? anc : anc.parentElement);
+  const a = el && el.closest('a[href]');
+  const href = a && blockOf(a) ? a.getAttribute('href') : null;
+  if (href !== lastLinkHref) { lastLinkHref = href; ipcRenderer.send('page:link-at', href); }
+}
+
 document.addEventListener('selectionchange', () => {
   const sel = document.getSelection();
-  if (sel.rangeCount && blockOf(sel.anchorNode)) lastRange = sel.getRangeAt(0).cloneRange();
+  if (sel.rangeCount && blockOf(sel.anchorNode)) {
+    lastRange = sel.getRangeAt(0).cloneRange();
+    reportLink(lastRange);
+  }
 });
+
+// Tooltip mit dem Linkziel beim Überfahren. Eigenes Element außerhalb von <body>,
+// damit es weder vom CSS der Seite erfasst wird noch in gespeichertes HTML gerät.
+let tip = null;
+function showTip(a, x, y) {
+  if (!tip) {
+    tip = document.createElement('wte-tip');
+    tip.style.cssText = 'all:initial;position:fixed;z-index:2147483647;pointer-events:none;max-width:60vw;' +
+      'padding:3px 7px;border-radius:4px;background:#222;color:#fff;font:12px "Segoe UI",sans-serif;' +
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px rgba(0,0,0,.3)';
+    document.documentElement.appendChild(tip);
+  }
+  tip.textContent = a.getAttribute('href') + '   (Strg+Klick öffnet)';
+  tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.max(4, Math.min(x + 12, innerWidth - r.width - 4)) + 'px';
+  tip.style.top = (y + 20 + r.height > innerHeight ? y - r.height - 8 : y + 20) + 'px';
+}
+const hideTip = () => { if (tip) tip.style.display = 'none'; };
+document.addEventListener('mousemove', (e) => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (a) showTip(a, e.clientX, e.clientY); else hideTip();
+}, true);
+document.addEventListener('mouseleave', hideTip);
+document.addEventListener('scroll', hideTip, true);
 
 // ---------- Formatierung aus der Werkzeugleiste ----------
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -238,6 +276,9 @@ ipcRenderer.on('format', (_e, cmd, arg) => {
     document.execCommand(cmd);
   }
   check(b);
+  const s = document.getSelection();
+  lastLinkHref = undefined;
+  reportLink(s.rangeCount ? s.getRangeAt(0) : null);
 });
 
 // ---------- Bereinigen und Abliefern ----------
